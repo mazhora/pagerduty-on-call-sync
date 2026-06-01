@@ -1,0 +1,18 @@
+services:
+  pagerduty-on-call-sync:
+    build: .
+    image: pagerduty-on-call-sync:latest
+    container_name: pagerduty-on-call-sync
+    restart: unless-stopped
+    env_file: .env
+    healthcheck:
+      test: ["CMD-SHELL", "find /tmp/last_sync_ok -mmin -90 | grep -q ."]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 2m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
